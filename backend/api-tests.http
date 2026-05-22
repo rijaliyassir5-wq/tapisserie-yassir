@@ -1,0 +1,104 @@
+### Tapisserie App — collection de tests API
+### À utiliser avec l'extension "REST Client" de VS Code ou IntelliJ HTTP Client.
+### Lancez le backend (docker compose up ou mvn spring-boot:run) avant.
+
+@baseUrl = http://localhost:8080
+
+### 1. Connexion admin → récupère un token
+# @name loginAdmin
+POST {{baseUrl}}/api/auth/login
+Content-Type: application/json
+
+{
+  "email": "admin@tapisserie.com",
+  "password": "admin123"
+}
+
+### Stocke le token admin (copié depuis la réponse ci-dessus)
+@adminToken = {{loginAdmin.response.body.token}}
+
+### 2. Inscription d'un nouveau client
+# @name register
+POST {{baseUrl}}/api/auth/register
+Content-Type: application/json
+
+{
+  "fullname": "Test Client",
+  "email": "test@tapisserie.com",
+  "password": "test123",
+  "phone": "+212600112233",
+  "address": "Casablanca"
+}
+
+@clientToken = {{register.response.body.token}}
+
+### 3. Profil courant
+GET {{baseUrl}}/api/users/me
+Authorization: Bearer {{clientToken}}
+
+### 4. Suggestion IA (fonctionne même sans clé OpenAI)
+POST {{baseUrl}}/api/ai/suggest
+Authorization: Bearer {{clientToken}}
+Content-Type: application/json
+
+{
+  "roomType": "chambre",
+  "color": "beige",
+  "width": 3.0,
+  "height": 2.5,
+  "length": 4.0
+}
+
+### 5. Créer une demande
+# @name createReq
+POST {{baseUrl}}/api/requests
+Authorization: Bearer {{clientToken}}
+Content-Type: application/json
+
+{
+  "roomType": "salon",
+  "width": 4.0,
+  "height": 2.8,
+  "length": 5.0,
+  "latitude": 33.5731,
+  "longitude": -7.5898
+}
+
+@requestId = {{createReq.response.body.id}}
+
+### 6. Lister mes demandes (client)
+GET {{baseUrl}}/api/requests
+Authorization: Bearer {{clientToken}}
+
+### 7. Admin : changer le statut
+PUT {{baseUrl}}/api/requests/{{requestId}}/status
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+
+{ "status": "VALIDATED" }
+
+### 8. Admin : envoyer une offre
+POST {{baseUrl}}/api/offers
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+
+{
+  "requestId": {{requestId}},
+  "price": 1500,
+  "description": "Tapisserie beige motif discret",
+  "deliveryDelay": "7 jours"
+}
+
+### 9. Client : envoyer un message au support (id 1 = admin seedé)
+POST {{baseUrl}}/api/messages
+Authorization: Bearer {{clientToken}}
+Content-Type: application/json
+
+{
+  "receiverId": 1,
+  "content": "Bonjour, j'ai une question sur ma commande."
+}
+
+### 10. Admin : voir les conversations
+GET {{baseUrl}}/api/messages/conversations
+Authorization: Bearer {{adminToken}}

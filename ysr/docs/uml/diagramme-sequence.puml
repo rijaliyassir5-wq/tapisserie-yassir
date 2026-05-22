@@ -1,0 +1,52 @@
+@startuml diagramme-sequence
+' ===================================================
+' Tapisserie App — Diagramme de séquence
+' Scénario : Le client crée une demande avec photo
+' ===================================================
+skinparam shadowing false
+skinparam sequenceArrowThickness 1.5
+skinparam ParticipantBackgroundColor White
+skinparam ParticipantBorderColor #555
+
+actor "Client\n(App Android)" as C
+participant "Retrofit\n(HTTP Client)" as R
+participant "FileController\n/api/files" as FC
+participant "FileStorageService" as FS
+participant "RequestController\n/api/requests" as RC
+participant "RequestService" as RS
+database "PostgreSQL" as DB
+
+== Authentification préalable ==
+note over C, DB
+  Le client est déjà authentifié.
+  Chaque requête transporte le header :
+  Authorization: Bearer <JWT>
+  Le JwtAuthFilter valide le token à chaque appel.
+end note
+
+== Étape 1 : Upload de la photo ==
+C -> R : upload(fichierImage)
+R -> FC : POST /api/files/upload\nContent-Type: multipart/form-data\n[Authorization: Bearer <JWT>]
+FC -> FS : store(MultipartFile)
+FS -> FS : Sauvegarder le fichier\nsur le disque (/app/uploads)
+FS --> FC : urlPublique (String)
+FC --> R : HTTP 200 { "url": "http://localhost:8080/uploads/xyz.jpg" }
+R --> C : imageUrl
+
+== Étape 2 : Création de la demande ==
+C -> R : createRequest(roomType, width, height, length, imageUrl, lat, lng)
+R -> RC : POST /api/requests\n{ roomType, width, height, length,\n  image, latitude, longitude }\n[Authorization: Bearer <JWT>]
+
+RC -> RC : Extraire userId depuis\nAppUserDetails (principal)
+RC -> RS : create(userId, CreateRequestRequest)
+RS -> DB : INSERT INTO requests\n(user_id, room_type, width, height, length,\n image, latitude, longitude, status='PENDING',\n created_at=now())
+DB --> RS : Request (entité persistée)
+RS -> RS : Mapper en RequestDto\n(id, roomType, dimensions, image,\n latitude, longitude, status,\n userFullname, userId, createdAt)
+RS --> RC : RequestDto
+RC --> R : HTTP 200 RequestDto
+R --> C : RequestDto
+
+== Étape 3 : Confirmation à l'utilisateur ==
+C -> C : Afficher la confirmation\n"Demande envoyée, statut : EN ATTENTE"
+
+@enduml

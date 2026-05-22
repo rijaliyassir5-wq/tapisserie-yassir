@@ -1,0 +1,95 @@
+@startuml architecture
+' ===================================================
+' Tapisserie App — Diagramme d'architecture globale
+' (Vue composants / déploiement)
+' ===================================================
+skinparam shadowing false
+skinparam componentStyle rectangle
+skinparam ArrowColor #555
+skinparam component {
+  BackgroundColor White
+  BorderColor #555
+}
+skinparam node {
+  BackgroundColor #FAFAFA
+  BorderColor #888
+}
+skinparam database {
+  BackgroundColor #EEF4FF
+  BorderColor #555
+}
+skinparam cloud {
+  BackgroundColor #FFF8EE
+  BorderColor #AAA
+}
+
+' ===== Clients =====
+node "Appareil Android\n(Application Mobile)" as MOBILE {
+  component "UI (XML + Material Design)" as UI
+  component "ViewModel (MVVM)" as VM
+  component "Retrofit (HTTP)" as RETROFIT
+  component "CameraX / Intent Caméra" as CAM
+  component "FusedLocationProvider (GPS)" as GPS
+  component "Google Maps SDK" as MAPS
+  component "SharedPreferences (JWT local)" as PREFS
+}
+
+node "Navigateur Web\n(Dashboard Administrateur)" as BROWSER {
+  component "React.js + Vite" as REACT
+  component "Material UI" as MUI
+  component "Axios (HTTP)" as AXIOS
+  component "React Router" as ROUTER
+}
+
+' ===== Conteneur Docker : Backend =====
+node "Conteneur Docker : tapisserie-backend\n(Spring Boot 3 — port 8080)" as BACKEND {
+  component "Controllers REST\n(Auth / Request / Offer\n/ Message / File / AI)" as CTRL
+  component "Services métier" as SVC
+  component "Spring Security\n(JWT + BCrypt + CORS)" as SEC
+  component "JPA / Hibernate" as JPA
+  component "Stockage fichiers\n(/app/uploads)" as STORAGE
+  component "Swagger / OpenAPI\n(/swagger-ui.html)" as SWAGGER
+}
+
+' ===== Base de données =====
+database "Conteneur Docker : tapisserie-db\n(PostgreSQL 16 — port 5432)" as DB {
+  component "Table users" as T_USERS
+  component "Table requests" as T_REQ
+  component "Table offers" as T_OFFERS
+  component "Table messages" as T_MSG
+}
+
+' ===== API externe =====
+cloud "API externe\nOpenAI\n(gpt-4o-mini)" as OPENAI
+
+' ===== Relations =====
+RETROFIT --> CTRL : REST / JSON\n(Bearer JWT)
+AXIOS    --> CTRL : REST / JSON\n(Bearer JWT)
+
+CTRL --> SEC     : filtre JWT
+CTRL --> SVC
+SVC  --> JPA
+JPA  --> DB
+
+SVC  --> STORAGE : upload / lecture fichiers
+SVC  --> OPENAI  : POST /v1/chat/completions\n(si OPENAI_API_KEY configurée)
+
+UI --> VM
+VM --> RETROFIT
+VM --> CAM
+VM --> GPS
+VM --> MAPS
+VM --> PREFS
+
+REACT --> MUI
+REACT --> AXIOS
+REACT --> ROUTER
+
+note bottom of BACKEND
+  Orchestré via Docker Compose.
+  Le profil "docker" configure le datasource
+  vers le conteneur PostgreSQL.
+  Fallback H2 en développement local.
+end note
+
+@enduml

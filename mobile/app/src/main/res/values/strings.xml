@@ -1,0 +1,48 @@
+<resources>
+    <string name="app_name">Tapisserie</string>
+
+    <!-- Auth -->
+    <string name="login">Connexion</string>
+    <string name="register">Créer un compte</string>
+    <string name="email">Email</string>
+    <string name="password">Mot de passe</string>
+    <string name="fullname">Nom complet</string>
+    <string name="phone">Téléphone</string>
+    <string name="address">Adresse</string>
+    <string name="no_account">Pas de compte ? S\'inscrire</string>
+    <string name="have_account">Déjà un compte ? Se connecter</string>
+    <string name="logout">Déconnexion</string>
+
+    <!-- Bottom nav -->
+    <string name="nav_requests">Mes demandes</string>
+    <string name="nav_new">Nouvelle</string>
+    <string name="nav_chat">Support</string>
+    <string name="nav_profile">Profil</string>
+
+    <!-- New request -->
+    <string name="new_request">Nouvelle demande</string>
+    <string name="room_type">Type de pièce</string>
+    <string name="width">Largeur (m)</string>
+    <string name="length">Longueur (m)</string>
+    <string name="height">Hauteur (m)</string>
+    <string name="take_photo">Prendre une photo</string>
+    <string name="pick_gallery">Galerie</string>
+    <string name="use_location">Utiliser ma position</string>
+    <string name="ai_suggestion">Suggestion IA</string>
+    <string name="get_ai">Obtenir une suggestion</string>
+    <string name="submit_request">Envoyer la demande</string>
+
+    <!-- Chat -->
+    <string name="type_message">Écrire un message…</string>
+    <string name="send">Envoyer</string>
+
+    <!-- Profile -->
+    <string name="save">Enregistrer</string>
+    <string name="profile">Mon profil</string>
+
+    <!-- Misc -->
+    <string name="status">Statut</string>
+    <string name="offers">Propositions</string>
+    <string name="accept">Accepter</string>
+    <string name="reject">Refuser</string>
+</resources>

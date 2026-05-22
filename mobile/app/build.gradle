@@ -1,0 +1,66 @@
+plugins {
+    id 'com.android.application'
+}
+
+android {
+    namespace 'com.tapisserie.app'
+    compileSdk 34
+
+    defaultConfig {
+        applicationId "com.tapisserie.app"
+        minSdk 24
+        targetSdk 34
+        versionCode 1
+        versionName "1.0"
+
+        // Base URL of the backend REST API.
+        //  - 10.0.2.2 is the host machine as seen from the Android emulator.
+        //  - On a real device, replace with your PC's LAN IP, e.g. http://192.168.1.10:8080/
+        buildConfigField "String", "BASE_URL", "\"${project.findProperty('BASE_URL') ?: 'http://10.0.2.2:8080/'}\""
+
+        // Google Maps API key (put MAPS_API_KEY in gradle.properties or local.properties).
+        manifestPlaceholders = [MAPS_API_KEY: (project.findProperty('MAPS_API_KEY') ?: "")]
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+
+    buildFeatures {
+        viewBinding true
+        buildConfig true
+    }
+}
+
+dependencies {
+    implementation 'androidx.appcompat:appcompat:1.7.0'
+    implementation 'com.google.android.material:material:1.12.0'
+    implementation 'androidx.constraintlayout:constraintlayout:2.1.4'
+    implementation 'androidx.swiperefreshlayout:swiperefreshlayout:1.1.0'
+    implementation 'androidx.activity:activity:1.9.2'
+    implementation 'androidx.fragment:fragment:1.8.3'
+
+    // MVVM: ViewModel + LiveData
+    implementation 'androidx.lifecycle:lifecycle-viewmodel:2.8.6'
+    implementation 'androidx.lifecycle:lifecycle-livedata:2.8.6'
+
+    // Networking: Retrofit + OkHttp + Gson
+    implementation 'com.squareup.retrofit2:retrofit:2.11.0'
+    implementation 'com.squareup.retrofit2:converter-gson:2.11.0'
+    implementation 'com.squareup.okhttp3:logging-interceptor:4.12.0'
+
+    // Image loading
+    implementation 'com.github.bumptech.glide:glide:4.16.0'
+
+    // Google Maps + GPS location
+    implementation 'com.google.android.gms:play-services-maps:18.2.0'
+    implementation 'com.google.android.gms:play-services-location:21.3.0'
+}

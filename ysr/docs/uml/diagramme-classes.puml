@@ -1,0 +1,82 @@
+@startuml diagramme-classes
+' ===================================================
+' Tapisserie App — Diagramme de classes
+' Basé sur les entités JPA du backend Spring Boot
+' ===================================================
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+skinparam class {
+  BackgroundColor White
+  BorderColor #555
+  ArrowColor #555
+}
+
+enum Role {
+  CLIENT
+  ADMIN
+}
+
+enum RequestStatus {
+  PENDING
+  VALIDATED
+  IN_DELIVERY
+  COMPLETED
+}
+
+enum OfferStatus {
+  SENT
+  ACCEPTED
+  REJECTED
+}
+
+class User {
+  - id : Long
+  - fullname : String
+  - email : String
+  - password : String  <<BCrypt hash>>
+  - phone : String
+  - address : String
+  - role : Role
+}
+
+class Request {
+  - id : Long
+  - roomType : String
+  - width : Double
+  - height : Double
+  - length : Double
+  - image : String  <<URL publique>>
+  - latitude : Double
+  - longitude : Double
+  - status : RequestStatus
+  - createdAt : Instant
+}
+
+class Offer {
+  - id : Long
+  - price : Double
+  - description : String
+  - deliveryDelay : String
+  - status : OfferStatus
+  - createdAt : Instant
+}
+
+class Message {
+  - id : Long
+  - senderId : Long
+  - receiverId : Long
+  - content : String
+  - image : String  <<URL optionnelle>>
+  - createdAt : Instant
+}
+
+' --- Relations ---
+User "1" --> "0..*" Request  : crée >
+Request "1" --> "0..*" Offer : reçoit >
+User ..> Message : envoie / reçoit
+
+User --> Role
+Request --> RequestStatus
+Offer --> OfferStatus
+
+@enduml

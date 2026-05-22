@@ -1,0 +1,68 @@
+# =====================================================================
+# Tapisserie App — orchestration complète (DevOps)
+#   db      : PostgreSQL
+#   backend : Spring Boot REST API (port 8080)
+#   admin   : Dashboard React servi par Nginx (port 3000)
+#
+# Démarrage :  docker compose up --build
+#   API + Swagger : http://localhost:8080/swagger-ui.html
+#   Dashboard     : http://localhost:3000   (admin@tapisserie.com / admin123)
+# =====================================================================
+services:
+
+  db:
+    image: postgres:16-alpine
+    container_name: tapisserie-db
+    environment:
+      POSTGRES_DB: tapisserie
+      POSTGRES_USER: tapisserie
+      POSTGRES_PASSWORD: tapisserie
+    ports:
+      - "5432:5432"
+    volumes:
+      - db_data:/var/lib/postgresql/data
+      - ./database/schema.sql:/docker-entrypoint-initdb.d/schema.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U tapisserie -d tapisserie"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  backend:
+    build:
+      context: ./backend
+    container_name: tapisserie-backend
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      SPRING_PROFILES_ACTIVE: docker
+      SPRING_DATASOURCE_URL: jdbc:postgresql://db:5432/tapisserie
+      SPRING_DATASOURCE_USERNAME: tapisserie
+      SPRING_DATASOURCE_PASSWORD: tapisserie
+      APP_JWT_SECRET: tapisserie-super-secret-key-change-me-in-production-please
+      APP_PUBLIC_BASE_URL: http://localhost:8080
+      APP_UPLOAD_DIR: /app/uploads
+      # Optionnel : renseignez votre clé pour activer OpenAI (sinon fallback local).
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+      OPENAI_MODEL: gpt-4o-mini
+    ports:
+      - "8080:8080"
+    volumes:
+      - uploads_data:/app/uploads
+
+  admin:
+    build:
+      context: ./admin
+      args:
+        # URL que le navigateur utilisera pour joindre l'API.
+        VITE_API_URL: http://localhost:8080
+    container_name: tapisserie-admin
+    depends_on:
+      - backend
+    ports:
+      - "3000:80"
+
+volumes:
+  db_data:
+  uploads_data:

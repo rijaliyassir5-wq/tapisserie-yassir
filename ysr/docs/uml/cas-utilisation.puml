@@ -1,0 +1,92 @@
+@startuml cas-utilisation
+' ===================================================
+' Tapisserie App — Diagramme de cas d'utilisation
+' ===================================================
+left to right direction
+skinparam actorStyle awesome
+skinparam packageStyle rectangle
+skinparam shadowing false
+
+actor "Client" as C
+actor "Administrateur\n(Support)" as A
+
+rectangle "Tapisserie App" {
+
+  ' --- Authentification ---
+  package "Authentification" {
+    usecase "S'inscrire" as UC_REG
+    usecase "Se connecter" as UC_LOGIN
+    usecase "Modifier son profil" as UC_PROFILE
+  }
+
+  ' --- Demande ---
+  package "Gestion des demandes" {
+    usecase "Prendre une photo / uploader une image" as UC_PHOTO
+    usecase "Saisir les dimensions\n(largeur, longueur, hauteur)" as UC_DIM
+    usecase "Choisir le type de pièce" as UC_ROOM
+    usecase "Partager la position GPS" as UC_GPS
+    usecase "Créer une demande" as UC_CREATE_REQ
+    usecase "Consulter ses demandes" as UC_LIST_REQ
+    usecase "Suivre le statut de la commande" as UC_STATUS
+  }
+
+  ' --- Offres ---
+  package "Offres commerciales" {
+    usecase "Recevoir une offre" as UC_RECV_OFFER
+    usecase "Accepter / refuser une offre" as UC_ACCEPT_OFFER
+    usecase "Envoyer une proposition au client" as UC_SEND_OFFER
+  }
+
+  ' --- Chat ---
+  package "Messagerie" {
+    usecase "Discuter avec le support" as UC_CHAT_C
+    usecase "Répondre au client (chat)" as UC_CHAT_A
+  }
+
+  ' --- IA ---
+  package "Assistant IA" {
+    usecase "Obtenir une suggestion\nde décoration (IA)" as UC_AI
+  }
+
+  ' --- Admin ---
+  package "Administration" {
+    usecase "Voir toutes les demandes" as UC_ALL_REQ
+    usecase "Changer le statut d'une demande" as UC_CHG_STATUS
+    usecase "Gérer les clients" as UC_CLIENTS
+    usecase "Confirmer la livraison" as UC_DELIVERY
+  }
+}
+
+' Relations Client
+C --> UC_REG
+C --> UC_LOGIN
+C --> UC_PROFILE
+C --> UC_PHOTO
+C --> UC_DIM
+C --> UC_ROOM
+C --> UC_GPS
+C --> UC_CREATE_REQ
+C --> UC_LIST_REQ
+C --> UC_STATUS
+C --> UC_RECV_OFFER
+C --> UC_ACCEPT_OFFER
+C --> UC_CHAT_C
+C --> UC_AI
+
+UC_CREATE_REQ ..> UC_PHOTO : <<include>>
+UC_CREATE_REQ ..> UC_DIM   : <<include>>
+UC_CREATE_REQ ..> UC_ROOM  : <<include>>
+UC_CREATE_REQ ..> UC_GPS   : <<extend>>
+
+' Relations Admin
+A --> UC_LOGIN
+A --> UC_ALL_REQ
+A --> UC_CHG_STATUS
+A --> UC_CLIENTS
+A --> UC_SEND_OFFER
+A --> UC_CHAT_A
+A --> UC_DELIVERY
+
+UC_CHG_STATUS ..> UC_DELIVERY : <<extend>>
+
+@enduml

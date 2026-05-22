@@ -1,0 +1,77 @@
+@startuml diagramme-activite
+' ===================================================
+' Tapisserie App — Diagramme d'activité
+' Flux : création et traitement d'une demande
+' ===================================================
+skinparam shadowing false
+skinparam ActivityBackgroundColor White
+skinparam ActivityBorderColor #555
+skinparam ArrowColor #555
+
+|Client Mobile|
+start
+
+:S'authentifier (JWT);
+:Prendre une photo de la pièce;
+:Saisir les dimensions\n(largeur, longueur, hauteur);
+:Choisir le type de pièce\n(salon / chambre / cuisine / bureau);
+
+fork
+  :Partager la position GPS;
+fork again
+  :Ignorer la localisation;
+end fork
+
+:Soumettre la demande\n(POST /api/requests);
+
+|Backend Spring Boot|
+:Valider le JWT et les données;
+:Enregistrer la demande\n(statut = PENDING);
+:Retourner RequestDto au client;
+
+|Client Mobile|
+:Consulter ses demandes\n(GET /api/requests);
+
+|Administrateur (Dashboard React)|
+:Voir la nouvelle demande\n(statut PENDING);
+:Consulter le détail\n(photo, dimensions, carte GPS);
+
+if (Demande acceptable ?) then (oui)
+  :Changer le statut → VALIDATED\n(PUT /api/requests/{id}/status);
+  :Créer et envoyer une offre\n(POST /api/offers);
+
+  |Client Mobile|
+  :Recevoir la notification d'offre;
+  :Consulter l'offre (prix, délai, description);
+
+  if (Accepter l'offre ?) then (oui)
+    :Accepter → PUT /api/offers/{id}/status\n{status: ACCEPTED};
+
+    |Administrateur (Dashboard React)|
+    :Organiser la livraison;
+    :Changer le statut → IN_DELIVERY;
+
+    |Client Mobile|
+    :Suivre la livraison (statut IN_DELIVERY);
+
+    |Administrateur (Dashboard React)|
+    :Confirmer la réception → statut COMPLETED;
+
+    |Client Mobile|
+    :Commande terminée (statut COMPLETED);
+    stop
+
+  else (refuser)
+    :Refuser → PUT /api/offers/{id}/status\n{status: REJECTED};
+    |Administrateur (Dashboard React)|
+    :Proposer une nouvelle offre ou\ncontacter le client via le chat;
+    stop
+  endif
+
+else (non)
+  :Rejeter / archiver;
+  :Notifier le client via le chat;
+  stop
+endif
+
+@enduml
