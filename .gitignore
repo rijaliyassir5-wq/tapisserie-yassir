@@ -18,6 +18,7 @@ mobile/.idea/
 *.iml
 
 # ---- OS / IDE ----
+.env
 .DS_Store
 Thumbs.db
 .vscode/
