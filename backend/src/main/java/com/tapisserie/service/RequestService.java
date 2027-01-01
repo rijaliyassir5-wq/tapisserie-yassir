@@ -7,6 +7,7 @@ import com.tapisserie.model.Request;
 import com.tapisserie.model.RequestStatus;
 import com.tapisserie.model.User;
 import com.tapisserie.repository.RequestRepository;
+import com.tapisserie.security.AppUserDetails;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -46,8 +47,17 @@ public class RequestService {
         return requests.stream().map(RequestDto::from).toList();
     }
 
-    public RequestDto get(Long id) {
-        return RequestDto.from(findEntity(id));
+    public RequestDto get(Long id, AppUserDetails viewer) {
+        return RequestDto.from(findAccessible(id, viewer));
+    }
+
+    /** Answers "not found" for someone else's request, so its existence is not revealed. */
+    public Request findAccessible(Long id, AppUserDetails viewer) {
+        Request request = findEntity(id);
+        if (!viewer.canAccessDataOf(request.getUser().getId())) {
+            throw new NotFoundException("Demande introuvable");
+        }
+        return request;
     }
 
     public Request findEntity(Long id) {

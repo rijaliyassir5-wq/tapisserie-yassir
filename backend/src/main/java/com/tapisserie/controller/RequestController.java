@@ -3,7 +3,6 @@ package com.tapisserie.controller;
 import com.tapisserie.dto.CreateRequestRequest;
 import com.tapisserie.dto.RequestDto;
 import com.tapisserie.dto.UpdateStatusRequest;
-import com.tapisserie.model.Role;
 import com.tapisserie.security.AppUserDetails;
 import com.tapisserie.service.RequestService;
 import io.swagger.v3.oas.annotations.Operation;
@@ -37,14 +36,14 @@ public class RequestController {
     @GetMapping
     @Operation(summary = "Lister les demandes (les siennes pour un client, toutes pour l'admin)")
     public ResponseEntity<List<RequestDto>> list(@AuthenticationPrincipal AppUserDetails principal) {
-        boolean isAdmin = principal.getUser().getRole() == Role.ADMIN;
-        return ResponseEntity.ok(requestService.listForUser(principal.getId(), isAdmin));
+        return ResponseEntity.ok(requestService.listForUser(principal.getId(), principal.isAdmin()));
     }
 
     @GetMapping("/{id}")
     @Operation(summary = "Détail d'une demande")
-    public ResponseEntity<RequestDto> get(@PathVariable Long id) {
-        return ResponseEntity.ok(requestService.get(id));
+    public ResponseEntity<RequestDto> get(@AuthenticationPrincipal AppUserDetails principal,
+                                          @PathVariable Long id) {
+        return ResponseEntity.ok(requestService.get(id, principal));
     }
 
     @PutMapping("/{id}/status")

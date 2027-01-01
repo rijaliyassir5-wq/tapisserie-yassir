@@ -2,6 +2,7 @@ package com.tapisserie.controller;
 
 import com.tapisserie.dto.UpdateProfileRequest;
 import com.tapisserie.dto.UserDto;
+import com.tapisserie.exception.NotFoundException;
 import com.tapisserie.security.AppUserDetails;
 import com.tapisserie.service.UserService;
 import io.swagger.v3.oas.annotations.Operation;
@@ -52,8 +53,12 @@ public class UserController {
     }
 
     @GetMapping("/{id}")
-    @Operation(summary = "Récupérer un utilisateur par id")
-    public ResponseEntity<UserDto> byId(@PathVariable Long id) {
+    @Operation(summary = "Récupérer un utilisateur par id (soi-même, ou admin)")
+    public ResponseEntity<UserDto> byId(@AuthenticationPrincipal AppUserDetails principal,
+                                        @PathVariable Long id) {
+        if (!principal.canAccessDataOf(id)) {
+            throw new NotFoundException("Utilisateur introuvable");
+        }
         return ResponseEntity.ok(UserDto.from(userService.getById(id)));
     }
 }

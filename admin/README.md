@@ -36,6 +36,8 @@ npm run preview    # prévisualise le build
 ```
 
 ## Connexion
+En développement local (avec Docker, utilisez votre `APP_ADMIN_PASSWORD`) :
+
 | Email                 | Mot de passe |
 |-----------------------|--------------|
 | admin@tapisserie.com  | admin123     |

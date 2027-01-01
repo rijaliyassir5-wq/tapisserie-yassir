@@ -4,9 +4,10 @@
 #   backend : Spring Boot REST API (port 8080)
 #   admin   : Dashboard React servi par Nginx (port 3000)
 #
-# Démarrage :  docker compose up --build
+# Démarrage :  cp .env.example .env   (puis renseignez les deux secrets)
+#              docker compose up --build
 #   API + Swagger : http://localhost:8080/swagger-ui.html
-#   Dashboard     : http://localhost:3000   (admin@tapisserie.com / admin123)
+#   Dashboard     : http://localhost:3000   (admin@tapisserie.com / APP_ADMIN_PASSWORD)
 # =====================================================================
 services:
 
@@ -18,7 +19,8 @@ services:
       POSTGRES_USER: tapisserie
       POSTGRES_PASSWORD: tapisserie
     ports:
-      - "5432:5432"
+      # Accessible depuis cette machine uniquement.
+      - "127.0.0.1:5432:5432"
     volumes:
       - db_data:/var/lib/postgresql/data
       - ./database/schema.sql:/docker-entrypoint-initdb.d/schema.sql:ro
@@ -40,7 +42,8 @@ services:
       SPRING_DATASOURCE_URL: jdbc:postgresql://db:5432/tapisserie
       SPRING_DATASOURCE_USERNAME: tapisserie
       SPRING_DATASOURCE_PASSWORD: tapisserie
-      APP_JWT_SECRET: tapisserie-super-secret-key-change-me-in-production-please
+      APP_JWT_SECRET: ${APP_JWT_SECRET:?à définir dans .env (voir .env.example)}
+      APP_ADMIN_PASSWORD: ${APP_ADMIN_PASSWORD:?à définir dans .env (voir .env.example)}
       APP_PUBLIC_BASE_URL: http://localhost:8080
       APP_UPLOAD_DIR: /app/uploads
       # Optionnel : renseignez votre clé pour activer OpenAI (sinon fallback local).

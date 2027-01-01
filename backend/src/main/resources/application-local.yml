@@ -1,0 +1,21 @@
+# =====================================================================
+# "local" profile = development on your own machine (the default).
+# In-memory H2 database and public demo accounts: never deploy with it.
+# =====================================================================
+spring:
+  datasource:
+    url: jdbc:h2:mem:tapisserie;DB_CLOSE_DELAY=-1;MODE=PostgreSQL
+    driver-class-name: org.h2.Driver
+    username: sa
+    password: ""
+  h2:
+    console:
+      enabled: true
+      path: /h2-console
+
+app:
+  jwt:
+    # New random key at each start, like the in-memory database.
+    secret: ${random.uuid}${random.uuid}
+  admin-password: admin123
+  demo-client-password: client123
