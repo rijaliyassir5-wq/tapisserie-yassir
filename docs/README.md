@@ -105,12 +105,13 @@ Les diagrammes PlantUML sont inclus dans le rapport en blocs de code fencés ` `
 git clone <url-du-repo>
 
 # Démarrer l'ensemble (DB + Backend + Dashboard)
+cp .env.example .env     # puis renseignez APP_JWT_SECRET et APP_ADMIN_PASSWORD
 docker compose up --build
 
 # Accès
 # API Swagger :  http://localhost:8080/swagger-ui.html
 # Dashboard :    http://localhost:3000
-#   Login admin: admin@tapisserie.com / admin123
+#   Login admin: admin@tapisserie.com / votre APP_ADMIN_PASSWORD
 ```
 
 Variable optionnelle pour activer les suggestions IA OpenAI :

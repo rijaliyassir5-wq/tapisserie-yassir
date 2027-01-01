@@ -332,7 +332,7 @@ services:
 
 ### URLs après démarrage
 - **Swagger UI :** http://localhost:8080/swagger-ui.html
-- **Dashboard :** http://localhost:3000 *(admin@tapisserie.com / admin123)*
+- **Dashboard :** http://localhost:3000 *(admin@tapisserie.com / APP_ADMIN_PASSWORD)*
 
 ---
 

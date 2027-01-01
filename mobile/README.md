@@ -48,6 +48,9 @@ MAPS_API_KEY=VOTRE_CLE_ICI
 4. Cliquez sur **Run ▶**.
 
 ## Comptes de démonstration
+Disponible avec le backend lancé en local. Avec Docker, créez un compte depuis
+l'écran d'inscription.
+
 | Rôle   | Email                   | Mot de passe |
 |--------|-------------------------|--------------|
 | Client | client@tapisserie.com   | client123    |

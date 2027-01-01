@@ -7,6 +7,7 @@ import com.tapisserie.model.Offer;
 import com.tapisserie.model.OfferStatus;
 import com.tapisserie.model.Request;
 import com.tapisserie.repository.OfferRepository;
+import com.tapisserie.security.AppUserDetails;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -34,7 +35,8 @@ public class OfferService {
         return OfferDto.from(offerRepository.save(offer));
     }
 
-    public List<OfferDto> listByRequest(Long requestId) {
+    public List<OfferDto> listByRequest(Long requestId, AppUserDetails viewer) {
+        requestService.findAccessible(requestId, viewer);
         return offerRepository.findByRequestIdOrderByCreatedAtDesc(requestId).stream()
                 .map(OfferDto::from)
                 .toList();
@@ -46,8 +48,9 @@ public class OfferService {
                 .toList();
     }
 
-    public OfferDto updateStatus(Long offerId, OfferStatus status) {
+    public OfferDto updateStatus(Long offerId, OfferStatus status, AppUserDetails viewer) {
         Offer offer = offerRepository.findById(offerId)
+                .filter(o -> viewer.canAccessDataOf(o.getRequest().getUser().getId()))
                 .orElseThrow(() -> new NotFoundException("Offre introuvable"));
         offer.setStatus(status);
         return OfferDto.from(offerRepository.save(offer));

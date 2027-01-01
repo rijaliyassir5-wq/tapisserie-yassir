@@ -38,15 +38,16 @@ public class OfferController {
     public ResponseEntity<List<OfferDto>> list(@AuthenticationPrincipal AppUserDetails principal,
                                                @RequestParam(value = "requestId", required = false) Long requestId) {
         if (requestId != null) {
-            return ResponseEntity.ok(offerService.listByRequest(requestId));
+            return ResponseEntity.ok(offerService.listByRequest(requestId, principal));
         }
         return ResponseEntity.ok(offerService.listForClient(principal.getId()));
     }
 
     @PutMapping("/{id}/status")
     @Operation(summary = "Accepter ou refuser une offre (client) / mettre à jour (admin)")
-    public ResponseEntity<OfferDto> updateStatus(@PathVariable Long id,
+    public ResponseEntity<OfferDto> updateStatus(@AuthenticationPrincipal AppUserDetails principal,
+                                                @PathVariable Long id,
                                                 @Valid @RequestBody UpdateOfferStatusRequest req) {
-        return ResponseEntity.ok(offerService.updateStatus(id, req.status()));
+        return ResponseEntity.ok(offerService.updateStatus(id, req.status(), principal));
     }
 }

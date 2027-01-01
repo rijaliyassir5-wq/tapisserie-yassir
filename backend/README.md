@@ -13,6 +13,7 @@ upload de fichiers · intégration OpenAI.
 ### Option A — Docker (recommandé, rien à installer)
 Depuis la racine du projet :
 ```bash
+cp .env.example .env     # puis renseignez APP_JWT_SECRET et APP_ADMIN_PASSWORD
 docker compose up --build
 ```
 Le backend démarre sur http://localhost:8080 avec PostgreSQL.
@@ -36,6 +37,12 @@ de base de données n'est requise.
 | Fichiers uploadés    | http://localhost:8080/uploads/<fichier>        |
 
 ## Comptes créés automatiquement
+Avec Docker, seul le compte admin est créé, avec le mot de passe
+`APP_ADMIN_PASSWORD`. Modifier cette valeur puis redémarrer met le compte à jour.
+Le backend refuse de démarrer si `APP_JWT_SECRET` ou `APP_ADMIN_PASSWORD` manque.
+
+En développement local (profil `local`, par défaut) :
+
 | Rôle   | Email                  | Mot de passe |
 |--------|------------------------|--------------|
 | Admin  | admin@tapisserie.com   | admin123     |
@@ -61,11 +68,11 @@ export OPENAI_API_KEY=sk-...
 | POST    | /api/files/upload            | auth    | Upload image → URL                   |
 | POST    | /api/requests                | client  | Créer une demande                    |
 | GET     | /api/requests                | auth    | Demandes (les siennes / toutes)      |
-| GET     | /api/requests/{id}           | auth    | Détail d'une demande                 |
+| GET     | /api/requests/{id}           | propriétaire / admin | Détail d'une demande    |
 | PUT     | /api/requests/{id}/status    | admin   | Changer le statut                    |
 | POST    | /api/offers                  | admin   | Envoyer une offre                    |
-| GET     | /api/offers?requestId=       | auth    | Offres d'une demande                 |
-| PUT     | /api/offers/{id}/status      | auth    | Accepter / refuser une offre         |
+| GET     | /api/offers?requestId=       | propriétaire / admin | Offres d'une demande    |
+| PUT     | /api/offers/{id}/status      | propriétaire / admin | Accepter / refuser une offre |
 | POST    | /api/messages                | auth    | Envoyer un message                   |
 | GET     | /api/messages?withUserId=    | auth    | Conversation                         |
 | GET     | /api/messages/conversations  | admin   | Liste des conversations              |
@@ -84,5 +91,5 @@ config/      → Security, CORS, Swagger, seed des données, fichiers statiques
 
 ## Tests
 ```bash
-mvn test   # smoke test : le contexte Spring démarre (profil H2)
+mvn test   # contrôle d'accès entre clients, configuration de déploiement, démarrage
 ```

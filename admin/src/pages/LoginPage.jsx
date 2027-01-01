@@ -9,7 +9,7 @@ export default function LoginPage() {
   const navigate = useNavigate();
   const { login } = useAuth();
   const [email, setEmail] = useState('admin@tapisserie.com');
-  const [password, setPassword] = useState('admin123');
+  const [password, setPassword] = useState(import.meta.env.DEV ? 'admin123' : '');
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
 
@@ -61,9 +61,11 @@ export default function LoginPage() {
           </Button>
         </form>
 
-        <Typography variant="caption" display="block" align="center" sx={{ mt: 2 }} color="text.secondary">
-          Démo : admin@tapisserie.com / admin123
-        </Typography>
+        {import.meta.env.DEV && (
+          <Typography variant="caption" display="block" align="center" sx={{ mt: 2 }} color="text.secondary">
+            Démo : admin@tapisserie.com / admin123
+          </Typography>
+        )}
       </Paper>
     </Box>
   );

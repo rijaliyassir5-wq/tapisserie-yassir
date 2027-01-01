@@ -697,7 +697,7 @@ Le backend expose une API REST sur le chemin de base `/api`. L'authentification 
 | GET | `/api/users/me` | Profil de l'utilisateur connecté | JWT |
 | PUT | `/api/users/me` | Modifier son profil | JWT |
 | GET | `/api/users` | Liste de tous les clients (admin) | JWT + ADMIN |
-| GET | `/api/users/{id}` | Détail d'un utilisateur | JWT |
+| GET | `/api/users/{id}` | Détail d'un utilisateur (soi-même ou admin) | JWT |
 
 #### Fichiers
 
@@ -812,6 +812,7 @@ Il comprend 5 pages :
 L'ensemble de l'infrastructure est décrit dans le fichier `docker-compose.yml` à la racine du projet. Le déploiement complet se fait en une seule commande :
 
 ```bash
+cp .env.example .env     # puis renseignez APP_JWT_SECRET et APP_ADMIN_PASSWORD
 docker compose up --build
 ```
 
@@ -824,10 +825,11 @@ Cette commande :
 
 Les URLs d'accès après démarrage :
 - **API + Swagger :** `http://localhost:8080/swagger-ui.html`
-- **Dashboard Admin :** `http://localhost:3000` (admin@tapisserie.com / admin123)
+- **Dashboard Admin :** `http://localhost:3000` (admin@tapisserie.com / `APP_ADMIN_PASSWORD`)
 
 Les **variables d'environnement** configurables :
-- `APP_JWT_SECRET` — clé secrète JWT (à changer en production)
+- `APP_JWT_SECRET` — clé secrète JWT (obligatoire)
+- `APP_ADMIN_PASSWORD` — mot de passe du compte admin (obligatoire)
 - `OPENAI_API_KEY` — clé API OpenAI (optionnelle ; fallback local si absente)
 - `OPENAI_MODEL` — modèle OpenAI (défaut : `gpt-4o-mini`)
 

@@ -1,5 +1,6 @@
 package com.tapisserie.security;
 
+import com.tapisserie.model.Role;
 import com.tapisserie.model.User;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
@@ -23,6 +24,15 @@ public class AppUserDetails implements UserDetails {
 
     public Long getId() {
         return user.getId();
+    }
+
+    public boolean isAdmin() {
+        return user.getRole() == Role.ADMIN;
+    }
+
+    /** True for the admin, and for the user who owns the data. */
+    public boolean canAccessDataOf(Long ownerId) {
+        return isAdmin() || getId().equals(ownerId);
     }
 
     @Override

@@ -49,12 +49,13 @@ présentation et DevOps.
 Prérequis : **Docker** + **Docker Compose**.
 
 ```bash
+cp .env.example .env     # puis renseignez APP_JWT_SECRET et APP_ADMIN_PASSWORD
 docker compose up --build
 ```
 
 | Service        | URL                                       | Identifiants                |
 |----------------|-------------------------------------------|-----------------------------|
-| Dashboard admin| http://localhost:3000                     | admin@tapisserie.com / admin123 |
+| Dashboard admin| http://localhost:3000                     | admin@tapisserie.com / votre `APP_ADMIN_PASSWORD` |
 | API + Swagger  | http://localhost:8080/swagger-ui.html     | —                           |
 | Base PostgreSQL| localhost:5432                            | tapisserie / tapisserie     |
 
@@ -74,6 +75,10 @@ cd admin && npm install && npm run dev      # http://localhost:3000
 ```
 
 ## 👤 Comptes de démonstration
+Créés uniquement en développement local (sans Docker). Avec Docker, seul le
+compte admin existe, avec votre `APP_ADMIN_PASSWORD` ; les clients s'inscrivent
+depuis l'application mobile.
+
 | Rôle   | Email                  | Mot de passe | Utilisé pour       |
 |--------|------------------------|--------------|--------------------|
 | Admin  | admin@tapisserie.com   | admin123     | Dashboard web      |
