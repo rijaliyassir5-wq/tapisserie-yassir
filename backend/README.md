@@ -65,7 +65,7 @@ export OPENAI_API_KEY=sk-...
 | GET/PUT | /api/users/me                | auth    | Profil courant                       |
 | GET     | /api/users                   | admin   | Liste des clients                    |
 | GET     | /api/users/support           | auth    | Contact support (pour le chat)       |
-| POST    | /api/files/upload            | auth    | Upload image → URL                   |
+| POST    | /api/files/upload            | auth    | Upload image (JPEG, PNG, GIF, WebP, HEIC) → URL |
 | POST    | /api/requests                | client  | Créer une demande                    |
 | GET     | /api/requests                | auth    | Demandes (les siennes / toutes)      |
 | GET     | /api/requests/{id}           | propriétaire / admin | Détail d'une demande    |
